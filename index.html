@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111114">
+<meta name="description" content="Ton programme de musculation et ton suivi sportif.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>FORGE TRAINING</title>
+<style>
+:root{color-scheme:dark;--bg:#111114;--panel:#242429;--panel2:#303037;--muted:#a1a1aa;--red:#ef4444;--line:#3a3a42}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:680px;margin:auto;padding:20px 16px 48px}
+header{display:flex;align-items:center;justify-content:space-between;margin:8px 0 22px}
+h1{font-size:25px;letter-spacing:1.5px;margin:0}header p{margin:3px 0;color:var(--muted);font-size:11px;letter-spacing:1px}
+.logo{width:48px;height:48px;border-radius:15px;background:#991b1b;display:grid;place-items:center;font-size:25px}
+.panel,.exercise,.notice{background:var(--panel);border-radius:16px;padding:15px;margin:13px 0}
+.label{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:1px}
+.days{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.day{border:0;border-radius:11px;padding:12px 4px;background:var(--panel2);color:white;font-weight:700;font-size:14px}
+.day.active{background:#991b1b;outline:1px solid #ef4444}
+h2{font-size:22px;margin:20px 0 3px}.subtitle{color:#d4d4d8;margin:0 0 15px;font-size:14px}
+.progressrow{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin:12px 0 7px}
+.bar{height:9px;border-radius:20px;background:var(--panel2);overflow:hidden}.fill{height:100%;background:var(--red);width:0;transition:width .2s}
+.exercise{padding:14px;margin:10px 0}.top{display:flex;gap:12px;align-items:center}.top>div:first-child{flex:1}
+.exercise h3{font-size:16px;margin:0 0 5px}.sets{font-weight:800;color:var(--red);font-size:17px}
+.muscles{font-size:13px;color:#e4e4e7;margin:12px 0 10px}.muscles b{display:block;color:var(--muted);font-size:10px;letter-spacing:1px;margin-bottom:3px}
+input[type=number]{width:100%;background:#18181c;border:1px solid #494952;color:white;border-radius:9px;padding:11px;font-size:15px}
+.weightlabel{font-size:12px;color:var(--muted);display:block;margin-bottom:5px}
+input[type=checkbox]{width:23px;height:23px;accent-color:var(--red)}
+.notice{background:#42251a;color:#fde68a;font-size:13px;line-height:1.45}
+.small{font-size:12px;color:var(--muted);line-height:1.5}
+.actions{display:flex;gap:8px;margin-top:14px}.actions button{flex:1}
+button.secondary{background:transparent;border:1px solid #555;color:#eee;border-radius:10px;padding:11px}
+footer{text-align:center;color:#777;font-size:10px;letter-spacing:1px;margin-top:24px}
+@media(min-width:600px){main{padding-top:30px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>FORGE TRAINING</h1><p>TON SUIVI MUSCULATION</p></div><div class="logo">🏋️</div></header>
+<section class="panel">
+<div class="label">TA SEMAINE SPORTIVE</div>
+<div class="days">
+<button class="day active" data-day="Mardi">MARDI</button>
+<button class="day" data-day="Mercredi">MERCREDI</button>
+<button class="day" data-day="Jeudi">JEUDI</button>
+</div>
+</section>
+<h2 id="dayTitle">Mardi</h2><p class="subtitle" id="subtitle">Force – Haut du corps</p>
+<div class="progressrow"><span>PROGRESSION DE LA SÉANCE</span><strong id="progressText">0/7</strong></div>
+<div class="bar"><div class="fill" id="progressFill"></div></div>
+<div id="warning" class="notice" hidden><strong>Attention à ta cuisse</strong><br>Ne fais pas les exercices de jambes si ton ancienne élongation n'est pas complètement guérie. Demande conseil à un professionnel de santé avant la reprise.</div>
+<div id="exercises"></div>
+<section class="panel">
+<strong>Récupération conseillée</strong>
+<p class="small">Exercices principaux : 2 à 3 min<br>Exercices secondaires : 1 à 2 min<br>Privilégie toujours la bonne technique plutôt que la charge.</p>
+<div class="actions"><button class="secondary" id="reset">Réinitialiser cette séance</button></div>
+</section>
+<footer>FORGE TRAINING · PROGRESSION À TON RYTHME</footer>
+</main>
+<script>
+const workouts={
+"Mardi":{subtitle:"Force – Haut du corps",items:[
+["Développé couché guidé","3 × 6-8","Pectoraux, triceps, avant des épaules"],
+["Tirage vertical","3 × 8","Grand dorsal, biceps, haut du dos"],
+["Développé épaules machine","3 × 8","Épaules, triceps"],
+["Rowing assis","3 × 8","Dos, trapèzes, rhomboïdes, biceps"],
+["Écartés machine","2 × 10","Pectoraux"],
+["Curl biceps","2 × 10","Biceps, brachial, avant-bras"],
+["Extension triceps poulie","2 × 10","Triceps"]
+]},
+"Mercredi":{subtitle:"Cardio – Abdominaux",items:[
+["Marche rapide ou vélo","20 à 25 min","Cœur et endurance"],
+["Dead bug","3 × 12","Abdominaux profonds, transverse"],
+["Crunch contrôlé","3 × 12","Grand droit de l'abdomen"],
+["Gainage latéral (facultatif)","2 × 20-30 s","Obliques et stabilisateurs du tronc"]
+]},
+"Jeudi":{subtitle:"Force – Bas du corps et renforcement",items:[
+["Presse à cuisses","3 × 8","Quadriceps, fessiers"],
+["Leg curl","3 × 10","Ischio-jambiers"],
+["Hip thrust machine","3 × 8","Fessiers, ischio-jambiers (secondaire)"],
+["Mollets machine","2 × 12","Mollets"],
+["Tirage horizontal","3 × 8","Dos, trapèzes, biceps"],
+["Dead bug","2 × 10 par côté","Abdominaux profonds"]
+]}
+};
+let current="Mardi";
+const key=(d,i)=>"forge:"+d+":"+i;
+function render(){
+ const w=workouts[current];document.getElementById("dayTitle").textContent=current;
+ document.getElementById("subtitle").textContent=w.subtitle;
+ document.getElementById("warning").hidden=current!=="Jeudi";
+ const host=document.getElementById("exercises");host.innerHTML="";
+ let completed=0;
+ w.items.forEach((item,i)=>{
+  const checked=localStorage.getItem(key(current,i)+":done")==="1";
+  if(checked)completed++;
+  const weight=localStorage.getItem(key(current,i)+":weight")||"";
+  const card=document.createElement("article");card.className="exercise";
+  card.innerHTML=`<div class="top"><div><h3>${i+1}. ${item[0]}</h3><div class="sets">${item[1]}</div></div><input aria-label="Exercice terminé" type="checkbox" ${checked?"checked":""}></div><div class="muscles"><b>MUSCLES TRAVAILLÉS</b>${item[2]}</div><label class="weightlabel">Charge utilisée (kg) <input type="number" min="0" step="0.5" inputmode="decimal" placeholder="Ex. 10" value="${weight}"></label>`;
+  const cb=card.querySelector('input[type=checkbox]');
+  const wt=card.querySelector('input[type=number]');
+  cb.addEventListener("change",()=>{localStorage.setItem(key(current,i)+":done",cb.checked?"1":"0");updateProgress()});
+  wt.addEventListener("input",()=>localStorage.setItem(key(current,i)+":weight",wt.value));
+  host.appendChild(card);
+ });
+ updateProgress();
+}
+function updateProgress(){
+ const total=workouts[current].items.length;
+ const n=workouts[current].items.filter((_,i)=>localStorage.getItem(key(current,i)+":done")==="1").length;
+ document.getElementById("progressText").textContent=n+"/"+total;
+ document.getElementById("progressFill").style.width=(n/total*100)+"%";
+}
+document.querySelectorAll(".day").forEach(btn=>btn.addEventListener("click",()=>{
+ current=btn.dataset.day;document.querySelectorAll(".day").forEach(b=>b.classList.toggle("active",b===btn));render();
+}));
+document.getElementById("reset").addEventListener("click",()=>{
+ if(!confirm("Réinitialiser les cases de cette séance ? Les charges enregistrées seront conservées."))return;
+ workouts[current].items.forEach((_,i)=>localStorage.removeItem(key(current,i)+":done"));render();
+});
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));
+render();
+</script>
+</body></html>
